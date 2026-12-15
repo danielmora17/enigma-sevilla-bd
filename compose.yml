@@ -1,0 +1,26 @@
+services:
+  db:
+    build: ./db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - datos:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    networks: [red]
+
+  phpmyadmin:
+    image: docker.io/library/phpmyadmin:5
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8080:80"
+    volumes:
+      - ./phpmyadmin/config.user.inc.php:/etc/phpmyadmin/config.user.inc.php:ro
+    depends_on: [db]
+    networks: [red]
+
+volumes:
+  datos:
+
+networks:
+  red:
